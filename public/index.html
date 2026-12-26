@@ -1,0 +1,125 @@
+<!doctype html>
+<html lang="vi">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#0b1713">
+  <meta name="description" content="Một lá thư, một trò chơi và một điều ước gửi người thương mùa Giáng sinh.">
+  <title>Giáng sinh có em</title>
+  <link rel="stylesheet" href="/style.css">
+  <script type="module" src="/app.js"></script>
+</head>
+<body>
+  <header class="site-header shell">
+    <a class="brand" href="#trang-dau"><span class="brand-mark" aria-hidden="true">✳</span><span>Giáng sinh của mình</span></a>
+    <nav class="top-nav" aria-label="Điều hướng">
+      <a class="nav-game" href="#tro-choi">Trò chơi</a>
+      <a class="nav-wishes" href="#dieu-uoc">Điều ước</a>
+      <button class="share-button" data-share type="button"><span aria-hidden="true">↗</span> Chia sẻ</button>
+    </nav>
+  </header>
+
+  <main class="shell" id="trang-dau">
+    <section class="hero" aria-labelledby="hero-title">
+      <picture class="hero-image" aria-hidden="true">
+        <source media="(max-width: 650px)" srcset="/assets/dem-giang-sinh-mobile.webp">
+        <img src="/assets/dem-giang-sinh.webp" alt="" width="1536" height="1024" fetchpriority="high">
+      </picture>
+      <canvas id="snow" class="snow" aria-hidden="true"></canvas>
+      <div class="hero-content">
+        <p class="eyebrow"><span aria-hidden="true">✦</span> Gửi người mình thương</p>
+        <h1 id="hero-title">Giáng sinh<br><em>có em.</em></h1>
+        <p class="hero-description">Giữa những ngày cuối năm, điều ấm áp nhất vẫn là có em bên cạnh.</p>
+        <div class="hero-actions">
+          <button class="button button-gold" id="open-letter" type="button"><span aria-hidden="true">✉</span> Mở thư Giáng sinh</button>
+          <a class="button button-clear" href="#tro-choi">Chơi cùng nhau <span aria-hidden="true">↓</span></a>
+        </div>
+      </div>
+      <button class="snow-toggle" id="snow-toggle" type="button" aria-label="Hiệu ứng tuyết" aria-pressed="true" title="Bật hoặc tắt tuyết"><span aria-hidden="true">❄</span></button>
+    </section>
+
+    <section id="tro-choi" class="game section" aria-labelledby="game-title">
+      <div class="section-heading">
+        <div>
+          <p class="eyebrow"><span aria-hidden="true">✦</span> Trò chơi cho hai đứa</p>
+          <h2 id="game-title">Hứng trái tim</h2>
+        </div>
+        <p>Chạm thật nhanh để bắt những trái tim và ngôi sao trước khi chúng biến mất.</p>
+      </div>
+      <div class="game-card">
+        <div class="game-bar" aria-label="Thống kê trò chơi">
+          <div class="metric"><span class="metric-icon pink" aria-hidden="true">♥</span><div><span>Điểm lượt này</span><strong id="score">0</strong></div></div>
+          <div class="metric"><span class="metric-icon gold" aria-hidden="true">✦</span><div><span>Kỷ lục của hai đứa</span><strong id="best">—</strong></div></div>
+          <div class="metric"><span class="metric-icon green" aria-hidden="true">◷</span><div><span>Thời gian</span><strong><span id="timer">25</span><small> giây</small></strong></div></div>
+        </div>
+        <div class="arena" id="arena" aria-label="Sân chơi hứng trái tim">
+          <div class="game-overlay" id="game-overlay">
+            <span class="game-heart" aria-hidden="true">♥</span>
+            <p id="round-title" class="round-title">Sẵn sàng chưa?</p>
+            <p id="round-detail" class="round-detail" role="status">Đến lượt em rồi đấy!</p>
+            <button id="start-game" class="button button-gold" type="button">Bắt đầu chơi <span aria-hidden="true">→</span></button>
+          </div>
+          <div class="targets" id="targets"></div>
+        </div>
+        <div class="game-legend">
+          <span><b class="pink" aria-hidden="true">♥</b> Trái tim +1</span>
+          <span><b class="gold" aria-hidden="true">✦</b> Sao vàng +3</span>
+          <button class="text-button" id="retry-score" type="button" hidden>Lưu lại điểm</button>
+        </div>
+      </div>
+      <p class="game-status" id="game-status" role="status"></p>
+    </section>
+
+    <section id="dieu-uoc" class="wish-section section" aria-labelledby="wish-title">
+      <div class="section-heading">
+        <div>
+          <p class="eyebrow"><span aria-hidden="true">✦</span> Giữ lại cho hai đứa</p>
+          <h2 id="wish-title">Gửi một điều ước</h2>
+        </div>
+        <p>Viết một lời nhắn để lần sau mở lại, mình vẫn còn thấy Giáng sinh hôm nay.</p>
+      </div>
+      <div class="wish-card">
+        <form class="wish-form" id="wish-form">
+          <label for="wish-name">Tên của bạn</label>
+          <input id="wish-name" name="name" maxlength="32" placeholder="Một cái tên thân thương" autocomplete="nickname" required>
+          <label for="wish-message">Lời nhắn Giáng sinh</label>
+          <textarea id="wish-message" name="message" maxlength="280" rows="3" placeholder="Giáng sinh này, mình ước…" required></textarea>
+          <div class="form-footer">
+            <button class="button button-gold" id="submit-wish" type="submit">Gửi điều ước <span aria-hidden="true">✦</span></button>
+            <span id="char-count" class="char-count">0/280</span>
+          </div>
+          <p class="form-status" id="wish-status" role="status"></p>
+        </form>
+        <div class="wish-board">
+          <h3>Lời nhắn của hai mình</h3>
+          <div class="wish-empty" id="wish-empty"><span aria-hidden="true">✧</span><p>Đang mở sổ điều ước…</p></div>
+          <ul class="wish-list" id="wish-list"></ul>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="site-footer shell">
+    <a class="brand" href="#trang-dau"><span class="brand-mark" aria-hidden="true">✳</span><span>Giáng sinh của mình</span></a>
+    <button class="text-button" data-share type="button">Gửi trang này cho người thương <span aria-hidden="true">↗</span></button>
+  </footer>
+
+  <dialog id="letter" class="letter-dialog" aria-labelledby="letter-title">
+    <form method="dialog"><button type="submit" class="close-button" aria-label="Đóng thư">×</button></form>
+    <p class="eyebrow"><span aria-hidden="true">✦</span> Đêm Giáng sinh</p>
+    <h2 id="letter-title"></h2>
+    <div class="letter-body" id="letter-body"></div>
+    <p class="letter-signature" id="letter-signature"></p>
+  </dialog>
+
+  <dialog id="share-dialog" class="share-dialog" aria-labelledby="share-title">
+    <form method="dialog"><button type="submit" class="close-button" aria-label="Đóng chia sẻ">×</button></form>
+    <h2 id="share-title">Gửi cho người thương</h2>
+    <p id="share-description">Mở cùng liên kết để chơi và xem lời nhắn của hai đứa.</p>
+    <label class="visually-hidden" for="share-link">Liên kết của hai đứa</label>
+    <input readonly id="share-link" type="url">
+    <button type="button" class="button button-gold" id="copy-link">Sao chép liên kết</button>
+    <p class="form-status" role="status" id="share-status"></p>
+  </dialog>
+</body>
+</html>
