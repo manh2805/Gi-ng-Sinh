@@ -29,4 +29,4 @@ Khi cần mở qua Internet, hãy triển khai ứng dụng trên máy Windows c
 
 ## Sửa lời chúc
 
-Mở `public/thu.js` để đổi lời xưng hô, nội dung thư và chữ ký. Tiêu đề và lời chúc trên trang chính nằm trong `public/index.html`.
+Mở `public/thu.js` để đổi tên người nhận, lời xưng hô, nội dung thư và chữ ký. Tiêu đề và lời chúc trên trang chính nằm trong `public/index.html`.

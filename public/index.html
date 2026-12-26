@@ -6,6 +6,8 @@
   <meta name="theme-color" content="#0b1713">
   <meta name="description" content="Một lá thư, một trò chơi và một điều ước gửi người thương mùa Giáng sinh.">
   <title>Giáng sinh có em</title>
+  <link rel="preload" href="/assets/fonts/lora.ttf" as="font" type="font/ttf" crossorigin>
+  <link rel="preload" href="/assets/fonts/be-vietnam-pro.ttf" as="font" type="font/ttf" crossorigin>
   <link rel="stylesheet" href="/style.css">
   <script type="module" src="/app.js"></script>
 </head>
@@ -27,15 +29,15 @@
       </picture>
       <canvas id="snow" class="snow" aria-hidden="true"></canvas>
       <div class="hero-content">
-        <p class="eyebrow"><span aria-hidden="true">✦</span> Gửi người mình thương</p>
+        <p class="eyebrow hero-recipient"><span aria-hidden="true">✦</span><span id="recipient">Gửi người mình thương</span></p>
         <h1 id="hero-title">Giáng sinh<br><em>có em.</em></h1>
         <p class="hero-description">Giữa những ngày cuối năm, điều ấm áp nhất vẫn là có em bên cạnh.</p>
         <div class="hero-actions">
-          <button class="button button-gold" id="open-letter" type="button"><span aria-hidden="true">✉</span> Mở thư Giáng sinh</button>
+          <button class="button button-gold" id="open-letter" type="button" aria-haspopup="dialog"><span aria-hidden="true">✉</span> Mở thư Giáng sinh</button>
           <a class="button button-clear" href="#tro-choi">Chơi cùng nhau <span aria-hidden="true">↓</span></a>
         </div>
       </div>
-      <button class="snow-toggle" id="snow-toggle" type="button" aria-label="Hiệu ứng tuyết" aria-pressed="true" title="Bật hoặc tắt tuyết"><span aria-hidden="true">❄</span></button>
+      <button class="snow-toggle" id="snow-toggle" type="button" aria-label="Tuyết và đèn cây thông" aria-pressed="true" title="Bật hoặc tắt tuyết và đèn cây thông"><span aria-hidden="true">❄</span></button>
     </section>
 
     <section id="tro-choi" class="game section" aria-labelledby="game-title">
@@ -104,12 +106,17 @@
     <button class="text-button" data-share type="button">Gửi trang này cho người thương <span aria-hidden="true">↗</span></button>
   </footer>
 
+  <div class="pointer-effects" id="pointer-effects" aria-hidden="true"><span class="cursor-star" id="cursor-star" hidden>✦</span></div>
+
   <dialog id="letter" class="letter-dialog" aria-labelledby="letter-title">
-    <form method="dialog"><button type="submit" class="close-button" aria-label="Đóng thư">×</button></form>
-    <p class="eyebrow"><span aria-hidden="true">✦</span> Đêm Giáng sinh</p>
-    <h2 id="letter-title"></h2>
-    <div class="letter-body" id="letter-body"></div>
-    <p class="letter-signature" id="letter-signature"></p>
+    <article class="letter-paper" id="letter-paper">
+      <form method="dialog"><button type="submit" class="close-button" aria-label="Đóng thư">×</button></form>
+      <div class="letter-seal" aria-hidden="true">♥</div>
+      <p class="eyebrow"><span aria-hidden="true">✦</span> Đêm Giáng sinh</p>
+      <h2 id="letter-title"></h2>
+      <div class="letter-body" id="letter-body"></div>
+      <p class="letter-signature" id="letter-signature"></p>
+    </article>
   </dialog>
 
   <dialog id="share-dialog" class="share-dialog" aria-labelledby="share-title">

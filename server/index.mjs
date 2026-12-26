@@ -17,10 +17,16 @@ const files = new Map([
   ['/', ['index.html', 'text/html; charset=utf-8']],
   ['/style.css', ['style.css', 'text/css; charset=utf-8']],
   ['/app.js', ['app.js', 'text/javascript; charset=utf-8']],
+  ['/effects.js', ['effects.js', 'text/javascript; charset=utf-8']],
   ['/thu.js', ['thu.js', 'text/javascript; charset=utf-8']],
   ['/assets/dem-giang-sinh.webp', ['assets/dem-giang-sinh.webp', 'image/webp']],
   ['/assets/dem-giang-sinh-mobile.webp', ['assets/dem-giang-sinh-mobile.webp', 'image/webp']],
 ]);
+
+for (const font of ['lora.ttf', 'lora-italic.ttf', 'be-vietnam-pro.ttf', 'be-vietnam-pro-semibold.ttf']) {
+  const path = `assets/fonts/${font}`;
+  files.set(`/${path}`, [path, 'font/ttf']);
+}
 
 class HttpError extends Error {
   constructor(status, message) {
@@ -34,7 +40,7 @@ function database(payload) {
     const sql = execFile('powershell.exe', ['-NoLogo', '-NoProfile', '-NonInteractive', '-File', sqlScript], {
       env: { ...process.env, SQL_CONNECTION_STRING: connectionString },
       windowsHide: true,
-      timeout: 14000,
+      timeout: 20000,
       maxBuffer: 128 * 1024,
     }, (error, stdout) => {
       if (error) {

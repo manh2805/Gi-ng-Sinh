@@ -1,7 +1,7 @@
 import { letter } from './thu.js';
+import { sparkle } from './effects.js';
 
 const $ = (id) => document.getElementById(id);
-const motion = matchMedia('(prefers-reduced-motion: reduce)');
 const roomPattern = /^[a-f\d]{8}-[a-f\d]{4}-4[a-f\d]{3}-[89ab][a-f\d]{3}-[a-f\d]{12}$/i;
 const page = new URL(location.href);
 const savedRoom = readPreference('christmas-room');
@@ -43,6 +43,7 @@ function api(action = '', payload) {
 const dateFormat = new Intl.DateTimeFormat('vi-VN', { day: 'numeric', month: 'numeric', year: 'numeric', hour: '2-digit', minute: '2-digit' });
 let hasState = false;
 let loading = false;
+let retriedInitialLoad = false;
 
 function showState({ best, wishes }) {
   hasState = true;
@@ -70,7 +71,13 @@ async function refresh() {
   try {
     showState(await api());
   } catch {
-    if (!hasState) $('wish-empty').querySelector('p').textContent = 'Chưa tải được sổ điều ước. Trang sẽ tự thử lại.';
+    if (!hasState) {
+      $('wish-empty').querySelector('p').textContent = 'Chưa tải được sổ điều ước. Trang sẽ tự thử lại.';
+      if (!retriedInitialLoad) {
+        retriedInitialLoad = true;
+        setTimeout(refreshWhenVisible, 2000);
+      }
+    }
   } finally {
     loading = false;
   }
@@ -85,14 +92,15 @@ document.addEventListener('visibilitychange', refreshWhenVisible);
 
 const wishForm = $('wish-form');
 const wishMessage = $('wish-message');
+const cleanText = (value) => value.trim().normalize('NFC');
 let pendingWish;
 wishMessage.addEventListener('input', () => { $('char-count').textContent = `${wishMessage.value.length}/280`; });
 
 wishForm.addEventListener('submit', async (event) => {
   event.preventDefault();
   const data = new FormData(wishForm);
-  const name = data.get('name').trim();
-  const message = data.get('message').trim();
+  const name = cleanText(data.get('name'));
+  const message = cleanText(data.get('message'));
   const submit = $('submit-wish');
   const status = $('wish-status');
   if (!name || !message) {
@@ -105,7 +113,7 @@ wishForm.addEventListener('submit', async (event) => {
   status.textContent = 'Đang cất lời nhắn…';
   try {
     showState(await api('/wish', pendingWish));
-    if (wishMessage.value.trim() === message) {
+    if (cleanText(wishMessage.value) === message) {
       wishMessage.value = '';
       $('char-count').textContent = '0/280';
     }
@@ -118,6 +126,7 @@ wishForm.addEventListener('submit', async (event) => {
   }
 });
 
+$('recipient').textContent = `Gửi ${letter.recipient}`;
 $('letter-title').textContent = letter.title;
 for (const text of letter.paragraphs) {
   const paragraph = document.createElement('p');
@@ -125,7 +134,15 @@ for (const text of letter.paragraphs) {
   $('letter-body').append(paragraph);
 }
 $('letter-signature').textContent = letter.signature;
-$('open-letter').addEventListener('click', () => $('letter').showModal());
+const letterDialog = $('letter');
+const letterPaper = $('letter-paper');
+const seal = letterPaper.querySelector('.letter-seal');
+$('open-letter').addEventListener('click', () => {
+  letterDialog.showModal();
+  setTimeout(() => {
+    if (letterDialog.open) sparkle(letterPaper, seal.offsetLeft + seal.offsetWidth / 2, seal.offsetTop + seal.offsetHeight / 2, '#b57034');
+  }, 280);
+});
 
 for (const button of document.querySelectorAll('[data-share]')) {
   button.addEventListener('click', async () => {
@@ -254,6 +271,10 @@ function finish() {
   start.firstChild.textContent = 'Chơi lại ';
   $('game-overlay').hidden = false;
   if (document.activeElement === arena) start.focus({ preventScroll: true });
+  if (score > 0) {
+    sparkle(arena, arena.clientWidth * .24, arena.clientHeight * .45, '#f2d391');
+    sparkle(arena, arena.clientWidth * .76, arena.clientHeight * .31, '#ffa5a9');
+  }
   unsavedRounds.set(id, score);
   saveScores();
 }
@@ -278,100 +299,3 @@ async function saveScores() {
 }
 
 retry.addEventListener('click', saveScores);
-
-function sparkle(parent, x, y, color) {
-  if (motion.matches) return;
-  const burst = document.createElement('span');
-  burst.className = 'burst';
-  burst.setAttribute('aria-hidden', 'true');
-  burst.style.left = `${x}px`;
-  burst.style.top = `${y}px`;
-  burst.style.setProperty('--spark-color', color);
-  for (let index = 0; index < 7; index += 1) {
-    const piece = document.createElement('span');
-    const angle = index * Math.PI * 2 / 7;
-    const distance = 18 + Math.random() * 26;
-    piece.textContent = index % 2 === 0 ? '✦' : '·';
-    piece.style.setProperty('--dx', `${Math.cos(angle) * distance}px`);
-    piece.style.setProperty('--dy', `${Math.sin(angle) * distance}px`);
-    burst.append(piece);
-  }
-  parent.append(burst);
-  setTimeout(() => burst.remove(), 700);
-}
-
-const hero = document.querySelector('.hero');
-hero.addEventListener('pointerdown', (event) => {
-  if (event.target.closest('a, button')) return;
-  const rect = hero.getBoundingClientRect();
-  sparkle(hero, event.clientX - rect.left, event.clientY - rect.top, '#f8d499');
-});
-
-const canvas = $('snow');
-const context = canvas.getContext('2d');
-const snowToggle = $('snow-toggle');
-let snowOn = readPreference('christmas-snow') !== 'off';
-let heroVisible = true;
-let width;
-let height;
-let frame;
-let flakes = [];
-let lastTime = 0;
-
-function sizeSnow() {
-  width = canvas.clientWidth;
-  height = canvas.clientHeight;
-  const scale = Math.min(window.devicePixelRatio || 1, 1.75);
-  canvas.width = Math.round(width * scale);
-  canvas.height = Math.round(height * scale);
-  context.setTransform(scale, 0, 0, scale, 0, 0);
-  flakes = Array.from({ length: width < 650 ? 28 : 52 }, () => ({
-    x: Math.random() * width, y: Math.random() * height, radius: .7 + Math.random() * 2,
-    speed: 12 + Math.random() * 28, phase: Math.random() * 6.28, opacity: .26 + Math.random() * .46,
-  }));
-}
-
-function drawSnow(now) {
-  const delta = lastTime ? Math.min((now - lastTime) / 1000, .04) : 0;
-  lastTime = now;
-  context.clearRect(0, 0, width, height);
-  for (const flake of flakes) {
-    flake.y = (flake.y + delta * flake.speed) % (height + 6);
-    flake.x = (flake.x + Math.sin(now / 1600 + flake.phase) * delta * 17 + width) % width;
-    context.beginPath();
-    context.fillStyle = `rgba(255, 236, 201, ${flake.opacity})`;
-    context.arc(flake.x, flake.y - 3, flake.radius, 0, Math.PI * 2);
-    context.fill();
-  }
-  frame = requestAnimationFrame(drawSnow);
-}
-
-function updateSnow() {
-  const enabled = snowOn && !motion.matches;
-  snowToggle.setAttribute('aria-pressed', String(enabled));
-  snowToggle.disabled = motion.matches;
-  if (enabled && heroVisible && !document.hidden) {
-    if (!frame) frame = requestAnimationFrame(drawSnow);
-  } else {
-    cancelAnimationFrame(frame);
-    frame = undefined;
-    lastTime = 0;
-    context.clearRect(0, 0, width, height);
-  }
-}
-
-if (context) {
-  sizeSnow();
-  updateSnow();
-  new ResizeObserver(sizeSnow).observe(canvas);
-  new IntersectionObserver(([entry]) => { heroVisible = entry.isIntersecting; updateSnow(); }).observe(hero);
-  document.addEventListener('visibilitychange', updateSnow);
-  motion.addEventListener('change', updateSnow);
-  snowToggle.addEventListener('click', () => {
-    snowOn = !snowOn;
-    writePreference('christmas-snow', snowOn ? 'on' : 'off');
-    updateSnow();
-  });
-} else {
-  snowToggle.hidden = true;
-}
